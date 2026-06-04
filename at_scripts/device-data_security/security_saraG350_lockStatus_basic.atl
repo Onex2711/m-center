@@ -1,0 +1,125 @@
+/*******************************************************************************
+* Copyright (c) 2026
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+******************************************************************************
+* Synopsis:     security_saraG350_lockStatus_basic.atl
+* Topic:        device-data_security
+* Version:      1.0
+* Description:
+*       Read-only check sequence for active lock/security features on a
+*       u-blox SARA-G350-01S-00.
+*
+*       Interpreting +CLCK query results:
+*       +CLCK: 0        feature/facility is not active
+*       +CLCK: 1        feature/facility is active
+*       +CLCK: x,y      status x for bearer/service class y
+*
+*       Important: this script intentionally does not send passwords and does
+*       not enable, disable, unlock, personalize, or change any security state.
+*       Network call-barring queries can take up to several minutes and may
+*       return a CME error if the SIM/network/subscription does not support the
+*       requested facility or if the SIM is not READY.
+******************************************************************************
+* Modules:      SARA-G350-01S-00, SARA-G340/SARA-G350 family
+* References:   docs/u-blox-ATCommands_Manual__UBX-13002752__copy.pdf,
+*               chapter 8 Security (+CPIN, +UPINCNT, +CLCK, +CPWD, +USIMLCK)
+******************************************************************************/
+
+// Basic communication and verbose errors.
+AT
+ATE1
+AT+CMEE=2
+
+// Identify modem/firmware before interpreting feature support.
+ATI0
+ATI9
+AT+CGMM
+AT+CGMR
+AT+CGSN
+
+// SIM/password state and remaining PIN/PUK attempts.
+AT+CPIN?
+AT+UPINCNT
+
+// Discover supported facility-lock names and supported custom SIM-lock types.
+AT+CLCK=?
+AT+USIMLCK=?
+AT+CPWD=?
+
+// Local SIM security and SIM-controlled restrictions.
+AT+CLCK="SC",2
+AT+CLCK="FD",2
+
+// Module/SIM personalization locks.  Query only; no password is sent.
+AT+CLCK="PN",2
+AT+CLCK="PU",2
+AT+CLCK="PP",2
+AT+CLCK="PC",2
+AT+CLCK="PS",2
+
+// Network call-barring facilities, queried with default class 7
+// (voice + data + fax).  The response may be class-specific.
+AT+CLCK="AO",2
+AT+CLCK="OI",2
+AT+CLCK="OX",2
+AT+CLCK="AI",2
+AT+CLCK="IR",2
+
+// Same call-barring facilities queried explicitly per common service class:
+// 1 voice, 2 data, 4 fax, 8 SMS, 16 sync data, 32 async data,
+// 64 dedicated packet access, 128 dedicated PAD access.
+AT+CLCK="AO",2,,1
+AT+CLCK="AO",2,,2
+AT+CLCK="AO",2,,4
+AT+CLCK="AO",2,,8
+AT+CLCK="AO",2,,16
+AT+CLCK="AO",2,,32
+AT+CLCK="AO",2,,64
+AT+CLCK="AO",2,,128
+
+AT+CLCK="OI",2,,1
+AT+CLCK="OI",2,,2
+AT+CLCK="OI",2,,4
+AT+CLCK="OI",2,,8
+AT+CLCK="OI",2,,16
+AT+CLCK="OI",2,,32
+AT+CLCK="OI",2,,64
+AT+CLCK="OI",2,,128
+
+AT+CLCK="OX",2,,1
+AT+CLCK="OX",2,,2
+AT+CLCK="OX",2,,4
+AT+CLCK="OX",2,,8
+AT+CLCK="OX",2,,16
+AT+CLCK="OX",2,,32
+AT+CLCK="OX",2,,64
+AT+CLCK="OX",2,,128
+
+AT+CLCK="AI",2,,1
+AT+CLCK="AI",2,,2
+AT+CLCK="AI",2,,4
+AT+CLCK="AI",2,,8
+AT+CLCK="AI",2,,16
+AT+CLCK="AI",2,,32
+AT+CLCK="AI",2,,64
+AT+CLCK="AI",2,,128
+
+AT+CLCK="IR",2,,1
+AT+CLCK="IR",2,,2
+AT+CLCK="IR",2,,4
+AT+CLCK="IR",2,,8
+AT+CLCK="IR",2,,16
+AT+CLCK="IR",2,,32
+AT+CLCK="IR",2,,64
+AT+CLCK="IR",2,,128
